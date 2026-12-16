@@ -10,19 +10,19 @@ export async function getEnvironments(client: Octokit, cache: TTLCache, owner: s
 }
 
 async function fetchEnvironments(client: Octokit, owner: string, name: string): Promise<string[]> {
-  let environments: string[] = [];
   try {
-    const response = await client.repos.getAllEnvironments({
-      owner,
-      repo: name
-    });
-
-    if (response.data.environments) {
-      environments = response.data.environments.map(env => env.name);
-    }
+    return await client.paginate(
+      "GET /repos/{owner}/{repo}/environments",
+      {
+        owner,
+        repo: name,
+        per_page: 100
+      },
+      response => response.data.map(env => env.name)
+    );
   } catch (e) {
     console.log("Failure to retrieve environments: ", e);
   }
 
-  return environments;
+  return [];
 }
